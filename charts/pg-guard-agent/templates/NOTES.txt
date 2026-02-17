@@ -1,0 +1,40 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your pg-guard-agent is now deployed and will start collecting PostgreSQL metrics.
+
+CONFIGURATION
+=============
+PostgreSQL Host: {{ .Values.postgresql.host }}
+PostgreSQL Database: {{ .Values.postgresql.database }}
+Collection Interval: {{ .Values.agent.collectInterval }}s
+Log Level: {{ .Values.agent.logLevel }}
+
+VERIFY DEPLOYMENT
+=================
+Check if the agent is running:
+
+  kubectl get pods -l "app.kubernetes.io/name={{ include "pg-guard-agent.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+View agent logs:
+
+  kubectl logs -f -l "app.kubernetes.io/name={{ include "pg-guard-agent.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+TROUBLESHOOTING
+===============
+If the agent is not connecting:
+
+1. Verify PostgreSQL is accessible from the cluster:
+   kubectl run --rm -it --restart=Never pg-test --image=postgres:15 -- psql postgresql://{{ .Values.postgresql.user }}@{{ .Values.postgresql.host }}:{{ .Values.postgresql.port }}/{{ .Values.postgresql.database }}
+
+2. Check agent logs for errors:
+   kubectl logs -l "app.kubernetes.io/name={{ include "pg-guard-agent.name" . }}"
+
+3. Verify secrets are configured correctly:
+   kubectl get secret {{ include "pg-guard-agent.fullname" . }} -o yaml
+
+DOCUMENTATION
+=============
+For more information, visit:
+- PG Guard Dashboard: https://app.pglens.dev
+- Documentation: https://docs.pglens.dev
+- GitHub: https://github.com/pgguard/pg-guard-agent

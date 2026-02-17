@@ -1,0 +1,21 @@
+apiVersion: v2
+name: pg-guard-agent
+description: A Helm chart for deploying pg-guard-agent - PostgreSQL monitoring agent for PG Guard
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+home: https://pglens.dev
+sources:
+  - https://github.com/pg-healthcheck/pg_guard_agent
+
+maintainers:
+  - name: PG Lens maintainers
+    url: https://pglens.dev
+
+keywords:
+  - postgresql
+  - monitoring
+  - observability
+  - database
+  - metrics

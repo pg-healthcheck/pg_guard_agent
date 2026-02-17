@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "pg-guard-agent.fullname" . }}
+  labels:
+    {{- include "pg-guard-agent.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "pg-guard-agent.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "pg-guard-agent.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "pg-guard-agent.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            # PG Guard Agent settings
+            - name: PGGUARD_AGENT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "pg-guard-agent.agentKeySecretName" . }}
+                  key: {{ .Values.agent.existingSecretKey }}
+            - name: PGGUARD_API_URL
+              value: {{ .Values.agent.apiUrl | quote }}
+            - name: PGGUARD_COLLECT_INTERVAL
+              value: {{ .Values.agent.collectInterval | quote }}
+            - name: PGGUARD_LOG_LEVEL
+              value: {{ .Values.agent.logLevel | quote }}
+            - name: PGGUARD_REDACT_QUERIES
+              value: {{ .Values.agent.redactQueries | quote }}
+            # PostgreSQL connection
+            - name: PG_HOST
+              value: {{ .Values.postgresql.host | quote }}
+            - name: PG_PORT
+              value: {{ .Values.postgresql.port | quote }}
+            - name: PG_DATABASE
+              value: {{ .Values.postgresql.database | quote }}
+            - name: PG_USER
+              value: {{ .Values.postgresql.user | quote }}
+            - name: PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "pg-guard-agent.pgPasswordSecretName" . }}
+                  key: {{ .Values.postgresql.existingSecretKey }}
+            - name: PG_SSLMODE
+              value: {{ .Values.postgresql.sslMode | quote }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.extraVolumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.extraVolumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

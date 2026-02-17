@@ -1,0 +1,94 @@
+# Default values for pg-guard-agent
+# This is a YAML-formatted file.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/pg-healthcheck/pg_guard_agent
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# PG Guard Agent configuration
+agent:
+  # API key from PG Guard dashboard (required)
+  # Can be set via --set agent.key=xxx or use existingSecret
+  key: ""
+  # Use an existing secret for the API key
+  existingSecret: ""
+  existingSecretKey: "PGGUARD_AGENT_KEY"
+  # PG Guard API endpoint
+  apiUrl: "https://api.pglens.dev"
+  # Collection interval in seconds (10-3600)
+  collectInterval: 60
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  logLevel: "INFO"
+  # Redact SQL query text before sending
+  redactQueries: false
+
+# PostgreSQL connection configuration
+postgresql:
+  host: ""
+  port: 5432
+  database: "postgres"
+  user: "postgres"
+  # Password - use existingSecret for production
+  password: ""
+  # Use an existing secret for the password
+  existingSecret: ""
+  existingSecretKey: "PG_PASSWORD"
+  # SSL mode: disable, allow, prefer, require, verify-ca, verify-full
+  sslMode: "prefer"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+# Extra environment variables
+extraEnv: []
+# - name: EXTRA_VAR
+#   value: "value"
+
+# Extra volumes
+extraVolumes: []
+
+# Extra volume mounts
+extraVolumeMounts: []

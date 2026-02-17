@@ -1,0 +1,26 @@
+# Docker Compose for local testing
+# Usage: docker compose -f docker-compose.test.yml up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pg-guard-agent-test-postgres
+    ports:
+      - "5433:5432"  # Using 5433 to avoid conflicts with local postgres
+    environment:
+      POSTGRES_USER: pgguard_test
+      POSTGRES_PASSWORD: pgguard_test_pass
+      POSTGRES_DB: pgguard_test
+    # Enable pg_stat_statements
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c pg_stat_statements.max=10000
+    volumes:
+      - ./tests/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pgguard_test -d pgguard_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5

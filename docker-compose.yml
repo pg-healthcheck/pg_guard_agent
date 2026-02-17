@@ -1,0 +1,29 @@
+services:
+  pg-guard-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pg-guard-agent
+    restart: unless-stopped
+    environment:
+      # PostgreSQL connection
+      PG_HOST: ${PG_HOST:-localhost}
+      PG_PORT: ${PG_PORT:-5432}
+      PG_DATABASE: ${PG_DATABASE:-postgres}
+      PG_USER: ${PG_USER:-postgres}
+      PG_PASSWORD: ${PG_PASSWORD:-}
+      # Cloud API settings
+      API_BASE_URL: ${API_BASE_URL}
+      API_API_KEY: ${API_API_KEY}
+      API_TIMEOUT: ${API_TIMEOUT:-30}
+      # Agent settings
+      AGENT_INTERVAL_SECONDS: ${AGENT_INTERVAL_SECONDS:-60}
+      AGENT_INSTANCE_ID: ${AGENT_INSTANCE_ID:-default}
+    network_mode: host
+    # Alternative: use bridge network and specify postgres host
+    # networks:
+    #   - monitoring
+
+# networks:
+#   monitoring:
+#     driver: bridge
